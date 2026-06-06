@@ -27,6 +27,7 @@ const toRecord = (row: EvaluationRow): EvaluationRecord => ({
 export const persistEvaluation = async (
   result: EvaluationResult,
   fileName: string | null,
+  userId: string | null = null,
 ): Promise<{ id: string; shareSlug: string } | null> => {
   if (!isSupabaseConfigured()) return null;
 
@@ -43,6 +44,7 @@ export const persistEvaluation = async (
         overall_score: result.overallScore,
         result,
         status: "completed",
+        user_id: userId,
       })
       .select("id, share_slug")
       .single();
@@ -77,4 +79,22 @@ export const getEvaluationBySlug = async (slug: string): Promise<EvaluationRecor
 
   if (error || !data) return null;
   return toRecord(data);
+};
+
+/**
+ * Lists a user's own evaluations, newest first, for the account history page.
+ * Returns an empty array when Supabase isn't configured.
+ */
+export const getEvaluationsForUser = async (userId: string): Promise<EvaluationRecord[]> => {
+  if (!isSupabaseConfigured()) return [];
+
+  const supabase = createAdminClient();
+  const { data, error } = await supabase
+    .from("evaluations")
+    .select("*")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false });
+
+  if (error || !data) return [];
+  return data.map(toRecord);
 };

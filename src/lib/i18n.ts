@@ -70,6 +70,24 @@ export interface Dictionary {
     button: string;
     note: string;
   };
+  auth: {
+    signIn: string;
+    signUp: string;
+    signOut: string;
+    account: string;
+    email: string;
+    password: string;
+    signInTitle: string;
+    signUpTitle: string;
+    subtitle: string;
+    toggleToSignUp: string;
+    toggleToSignIn: string;
+    checkEmail: string;
+    historyTitle: string;
+    noEvaluations: string;
+    viewReport: string;
+    backToApp: string;
+  };
   trust: string[];
   localeSwitchLabel: string;
 }
@@ -149,6 +167,24 @@ const dictionaries: Record<Locale, Dictionary> = {
       button: "Upgrade (coming soon)",
       note: "Payments aren't live yet — check back shortly.",
     },
+    auth: {
+      signIn: "Sign in",
+      signUp: "Create account",
+      signOut: "Sign out",
+      account: "My account",
+      email: "Email",
+      password: "Password",
+      signInTitle: "Welcome back",
+      signUpTitle: "Create your account",
+      subtitle: "Save your evaluations and track your progress over time.",
+      toggleToSignUp: "Don't have an account? Sign up",
+      toggleToSignIn: "Already have an account? Sign in",
+      checkEmail: "Check your email to confirm your account.",
+      historyTitle: "Your evaluations",
+      noEvaluations: "No evaluations yet. Upload a resume to get started.",
+      viewReport: "View report",
+      backToApp: "Back to app",
+    },
     trust: ["No login required", "Files stay in your browser", "Results in seconds"],
     localeSwitchLabel: "Language",
   },
@@ -225,6 +261,24 @@ const dictionaries: Record<Locale, Dictionary> = {
       subtitle: "Mejora tu plan para evaluar CVs ilimitados y desbloquear más detalles.",
       button: "Mejorar plan (próximamente)",
       note: "Los pagos aún no están activos — vuelve pronto.",
+    },
+    auth: {
+      signIn: "Iniciar sesión",
+      signUp: "Crear cuenta",
+      signOut: "Cerrar sesión",
+      account: "Mi cuenta",
+      email: "Correo",
+      password: "Contraseña",
+      signInTitle: "Bienvenido de nuevo",
+      signUpTitle: "Crea tu cuenta",
+      subtitle: "Guarda tus evaluaciones y sigue tu progreso a lo largo del tiempo.",
+      toggleToSignUp: "¿No tienes cuenta? Regístrate",
+      toggleToSignIn: "¿Ya tienes cuenta? Inicia sesión",
+      checkEmail: "Revisa tu correo para confirmar tu cuenta.",
+      historyTitle: "Tus evaluaciones",
+      noEvaluations: "Aún no tienes evaluaciones. Sube un CV para empezar.",
+      viewReport: "Ver reporte",
+      backToApp: "Volver a la app",
     },
     trust: [
       "Sin necesidad de cuenta",

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { evaluateResumeText } from "@/lib/analysis";
+import { getCurrentUser } from "@/lib/auth";
 import { persistEvaluation } from "@/lib/evaluations";
 
 export const runtime = "nodejs";
@@ -40,8 +41,9 @@ export const POST = async (request: Request) => {
   const { text, locale, fileName } = parsed.data;
 
   try {
+    const user = await getCurrentUser();
     const result = await evaluateResumeText(text.slice(0, MAX_TEXT_LENGTH), locale);
-    const persisted = await persistEvaluation(result, fileName ?? null);
+    const persisted = await persistEvaluation(result, fileName ?? null, user?.id ?? null);
 
     return NextResponse.json({
       result,

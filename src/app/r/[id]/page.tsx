@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { UserMenu } from "@/components/auth/user-menu";
 import { EvaluationDashboard } from "@/components/dashboard/evaluation-dashboard";
+import { getCurrentUser } from "@/lib/auth";
 import { APP_NAME } from "@/lib/constants";
 import { getEvaluationBySlug } from "@/lib/evaluations";
 import { getDictionary } from "@/lib/i18n";
@@ -48,6 +50,7 @@ const SharePage = async ({ params }: SharePageProps) => {
   const locale = evaluation.locale;
   const dict = getDictionary(locale);
   const shareUrl = await buildShareUrl(evaluation.shareSlug);
+  const user = await getCurrentUser();
 
   return (
     <div className="min-h-dvh">
@@ -58,6 +61,14 @@ const SharePage = async ({ params }: SharePageProps) => {
         >
           {APP_NAME}
         </Link>
+        <UserMenu
+          email={user?.email ?? null}
+          labels={{
+            signIn: dict.auth.signIn,
+            account: dict.auth.account,
+            signOut: dict.auth.signOut,
+          }}
+        />
       </header>
       <main className="mx-auto w-full max-w-4xl px-6 pb-24">
         <EvaluationDashboard

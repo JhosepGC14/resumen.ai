@@ -26,6 +26,7 @@ type Phase = "idle" | "processing" | "result" | "error" | "locked";
 interface ResumeEvaluatorProps {
   locale: Locale;
   dict: Dictionary;
+  isAuthenticated?: boolean;
 }
 
 const MIN_TEXT_LENGTH = 40;
@@ -33,7 +34,11 @@ const MIN_TEXT_LENGTH = 40;
 const createInitialSteps = (): StepState[] =>
   EVALUATION_STEPS.map((step) => ({ id: step.id, status: "pending", progress: 0 }));
 
-export const ResumeEvaluator = ({ locale, dict }: ResumeEvaluatorProps) => {
+export const ResumeEvaluator = ({
+  locale,
+  dict,
+  isAuthenticated = false,
+}: ResumeEvaluatorProps) => {
   const router = useRouter();
   const [phase, setPhase] = useState<Phase>("idle");
   const [steps, setSteps] = useState<StepState[]>(createInitialSteps);
@@ -42,12 +47,18 @@ export const ResumeEvaluator = ({ locale, dict }: ResumeEvaluatorProps) => {
 
   const runIdRef = useRef(0);
 
+  // Signed-in users skip the anonymous free-tier gate.
+  const canEvaluate = useCallback(
+    () => isAuthenticated || hasFreeEvaluationRemaining(),
+    [isAuthenticated],
+  );
+
   // Gate behind the free-tier limit once we can read localStorage.
   useEffect(() => {
-    if (!hasFreeEvaluationRemaining()) {
+    if (!canEvaluate()) {
       setPhase("locked");
     }
-  }, []);
+  }, [canEvaluate]);
 
   const patchStep = useCallback((id: EvaluationStep, patch: Partial<StepState>) => {
     setSteps((prev) => prev.map((step) => (step.id === id ? { ...step, ...patch } : step)));
@@ -82,12 +93,12 @@ export const ResumeEvaluator = ({ locale, dict }: ResumeEvaluatorProps) => {
     setResult(null);
     setFileName("");
     setSteps(createInitialSteps());
-    setPhase(hasFreeEvaluationRemaining() ? "idle" : "locked");
-  }, []);
+    setPhase(canEvaluate() ? "idle" : "locked");
+  }, [canEvaluate]);
 
   const runEvaluation = useCallback(
     async (file: File) => {
-      if (!hasFreeEvaluationRemaining()) {
+      if (!canEvaluate()) {
         setPhase("locked");
         return;
       }
@@ -147,7 +158,7 @@ export const ResumeEvaluator = ({ locale, dict }: ResumeEvaluatorProps) => {
         if (isStale()) return;
         patchStep("generating", { status: "done", progress: 100 });
 
-        incrementEvaluationsUsed();
+        if (!isAuthenticated) incrementEvaluationsUsed();
 
         // Persisted → go to the shareable report; otherwise show inline.
         if (data.shareSlug) {
@@ -167,7 +178,7 @@ export const ResumeEvaluator = ({ locale, dict }: ResumeEvaluatorProps) => {
         });
       }
     },
-    [dict, locale, patchStep, rampStep, router],
+    [canEvaluate, dict, isAuthenticated, locale, patchStep, rampStep, router],
   );
 
   // The standalone dashboard renders its own cards; show it without a wrapper.

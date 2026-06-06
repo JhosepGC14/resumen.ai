@@ -2,15 +2,21 @@
 
 import { ShieldCheck, Sparkles } from "lucide-react";
 import { useMemo, useState } from "react";
+import { UserMenu } from "@/components/auth/user-menu";
 import { ResumeEvaluator } from "@/components/evaluation/resume-evaluator";
 import { LocaleToggle } from "@/components/locale-toggle";
 import { APP_NAME, DEFAULT_LOCALE } from "@/lib/constants";
 import { getDictionary } from "@/lib/i18n";
 import type { Locale } from "@/types/evaluation";
 
-export const LandingExperience = () => {
+interface LandingExperienceProps {
+  userEmail?: string | null;
+}
+
+export const LandingExperience = ({ userEmail = null }: LandingExperienceProps) => {
   const [locale, setLocale] = useState<Locale>(DEFAULT_LOCALE);
   const dict = useMemo(() => getDictionary(locale), [locale]);
+  const isAuthenticated = Boolean(userEmail);
 
   return (
     <div className="relative isolate flex min-h-dvh flex-col overflow-hidden">
@@ -26,7 +32,17 @@ export const LandingExperience = () => {
           <Sparkles className="size-5 text-primary" aria-hidden="true" />
           {APP_NAME}
         </span>
-        <LocaleToggle locale={locale} onChange={setLocale} label={dict.localeSwitchLabel} />
+        <div className="flex items-center gap-2">
+          <LocaleToggle locale={locale} onChange={setLocale} label={dict.localeSwitchLabel} />
+          <UserMenu
+            email={userEmail}
+            labels={{
+              signIn: dict.auth.signIn,
+              account: dict.auth.account,
+              signOut: dict.auth.signOut,
+            }}
+          />
+        </div>
       </header>
 
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center px-6 pb-24 pt-8 text-center">
@@ -47,7 +63,7 @@ export const LandingExperience = () => {
         </p>
 
         <div className="mt-10 w-full">
-          <ResumeEvaluator locale={locale} dict={dict} />
+          <ResumeEvaluator locale={locale} dict={dict} isAuthenticated={isAuthenticated} />
         </div>
 
         <ul className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-muted-foreground">
