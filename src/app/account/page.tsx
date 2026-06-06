@@ -1,11 +1,16 @@
-import { ArrowLeft, FileText } from "lucide-react";
+import { ArrowLeft, CheckCircle2, FileText, Sparkles } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { createCheckoutSession, createPortalSession } from "@/app/billing/actions";
 import { UserMenu } from "@/components/auth/user-menu";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { getCurrentUser } from "@/lib/auth";
+import { getUserPlan } from "@/lib/billing";
+import { isStripeConfigured } from "@/lib/config";
 import { APP_NAME, DEFAULT_LOCALE } from "@/lib/constants";
 import { getEvaluationsForUser } from "@/lib/evaluations";
 import { getDictionary } from "@/lib/i18n";
@@ -15,6 +20,10 @@ export const metadata: Metadata = {
   title: "My account",
 };
 
+interface AccountPageProps {
+  searchParams: Promise<{ upgraded?: string }>;
+}
+
 const formatDate = (iso: string, locale: string) =>
   new Date(iso).toLocaleDateString(locale, {
     year: "numeric",
@@ -22,14 +31,21 @@ const formatDate = (iso: string, locale: string) =>
     day: "numeric",
   });
 
-const AccountPage = async () => {
+const AccountPage = async ({ searchParams }: AccountPageProps) => {
   const user = await getCurrentUser();
   if (!user) {
     redirect("/login");
   }
 
   const dict = getDictionary(DEFAULT_LOCALE);
-  const evaluations = await getEvaluationsForUser(user.id);
+  const [{ upgraded }, plan, evaluations] = await Promise.all([
+    searchParams,
+    getUserPlan(user.id),
+    getEvaluationsForUser(user.id),
+  ]);
+
+  const isPro = plan === "pro";
+  const billingEnabled = isStripeConfigured();
 
   return (
     <div className="min-h-dvh">
@@ -51,6 +67,37 @@ const AccountPage = async () => {
       </header>
 
       <main className="mx-auto w-full max-w-4xl px-6 pb-24">
+        {upgraded ? (
+          <Alert className="mb-6 border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:text-emerald-300">
+            <CheckCircle2 className="size-4" aria-hidden="true" />
+            <AlertDescription>{dict.auth.upgradedToast}</AlertDescription>
+          </Alert>
+        ) : null}
+
+        <Card className="mb-8">
+          <CardContent className="flex flex-wrap items-center justify-between gap-4 p-5">
+            <div className="flex items-center gap-3">
+              <span className="flex size-10 items-center justify-center rounded-full bg-primary/10 text-primary">
+                <Sparkles className="size-5" aria-hidden="true" />
+              </span>
+              <div>
+                <p className="text-xs uppercase tracking-wide text-muted-foreground">
+                  {dict.auth.planLabel}
+                </p>
+                <p className="font-semibold">{isPro ? dict.auth.planPro : dict.auth.planFree}</p>
+              </div>
+            </div>
+
+            {billingEnabled ? (
+              <form action={isPro ? createPortalSession : createCheckoutSession}>
+                <Button type="submit" variant={isPro ? "outline" : "default"}>
+                  {isPro ? dict.auth.manageBilling : dict.auth.upgradeCta}
+                </Button>
+              </form>
+            ) : null}
+          </CardContent>
+        </Card>
+
         <div className="mb-6 flex items-center justify-between gap-4">
           <h1 className="text-2xl font-semibold tracking-tight">{dict.auth.historyTitle}</h1>
           <Link

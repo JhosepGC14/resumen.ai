@@ -48,4 +48,13 @@ export const serverEnv = {
   get supabaseServiceRoleKey() {
     return requireServer("SUPABASE_SERVICE_ROLE_KEY");
   },
+  get stripeSecretKey() {
+    return requireServer("STRIPE_SECRET_KEY");
+  },
+  get stripePriceId() {
+    return requireServer("STRIPE_PRICE_ID");
+  },
+  get stripeWebhookSecret() {
+    return requireServer("STRIPE_WEBHOOK_SECRET");
+  },
 };

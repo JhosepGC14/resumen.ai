@@ -7,3 +7,10 @@ export const isOpenAIConfigured = (): boolean => Boolean(process.env.OPENAI_API_
 
 export const isSupabaseConfigured = (): boolean =>
   Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
+
+/**
+ * Billing requires Stripe keys, a price to subscribe to, and Supabase (to store
+ * the resulting plan). Without it the paywall stays in "coming soon" mode.
+ */
+export const isStripeConfigured = (): boolean =>
+  Boolean(process.env.STRIPE_SECRET_KEY && process.env.STRIPE_PRICE_ID && isSupabaseConfigured());

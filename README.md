@@ -12,6 +12,8 @@ optimize their CVs to land interviews. Supports **English** and **Spanish**.
 - **Lint / Format:** Biome
 - **Package manager:** pnpm
 - **Backend / DB:** Supabase (Postgres) — stores evaluations for shareable links
+- **Auth:** Supabase Auth (email + password)
+- **Payments:** Stripe Checkout + Billing Portal (subscription paywall)
 - **AI:** OpenAI (GPT-4o)
 - **PDF parsing:** pdfjs-dist
 
@@ -23,8 +25,19 @@ cp .env.example .env.local   # then fill in your keys
 pnpm dev
 ```
 
-Apply the database schema in your Supabase project using the SQL in
-`supabase/migrations/0001_init_evaluations.sql` (SQL Editor or Supabase CLI).
+Apply the database schema in your Supabase project by running the SQL in
+`supabase/migrations/` in order (`0001_…`, then `0002_…`) via the SQL Editor or
+the Supabase CLI.
+
+### Stripe (paywall)
+
+1. Create a recurring **Price** in Stripe and set `STRIPE_PRICE_ID`.
+2. Add `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` (see `.env.example`).
+3. Forward webhooks locally:
+
+```bash
+stripe listen --forward-to localhost:3000/api/stripe/webhook
+```
 
 ## Scripts
 
@@ -71,14 +84,19 @@ The app is fully usable before you add any keys, and progressively unlocks:
   output. A failed live call also falls back to the heuristic rather than erroring.
 - **No Supabase keys** → results render inline on the home page and the share
   button is disabled. Add the keys to persist results and enable `/r/<slug>`
-  shareable links.
+  shareable links, plus accounts.
+- **No Stripe keys** → the paywall stays in "coming soon" mode. Add the keys to
+  enable Checkout-based upgrades to Pro.
 
 ## Architecture Notes
 
-- **Auth-ready:** the `evaluations` table includes a nullable `user_id` (FK to
-  `auth.users`) and the Supabase server client is wired with cookies, so user
-  accounts can be added later without migrating existing data.
+- **Auth:** Supabase Auth (email/password) with session refresh in `proxy.ts`
+  (Next 16's renamed middleware). Evaluations are attached to `user_id` when a
+  user is signed in, and a protected `/account` page lists their history.
+- **Billing:** a `profiles` table tracks each user's Stripe customer and plan
+  (`free` / `pro`). The `/api/stripe/webhook` route verifies signatures and syncs
+  subscription state; `pro` users are exempt from the free-tier gate.
 - **Shareable links:** results are persisted with an unguessable `share_slug`;
   public read access is granted via RLS, while writes use the service role key.
-- **Usage limits:** the MVP gates free evaluations client-side; the same surface
-  can later be enforced server-side (IP/account) before payments are integrated.
+- **Usage limits:** non-pro users get one free evaluation (gated client-side);
+  signing in and upgrading to Pro unlocks unlimited runs.

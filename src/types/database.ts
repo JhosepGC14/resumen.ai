@@ -1,4 +1,4 @@
-import type { EvaluationResult, EvaluationStatus, Locale } from "@/types/evaluation";
+import type { EvaluationResult, EvaluationStatus, Locale, UserPlan } from "@/types/evaluation";
 
 /**
  * Typed Supabase schema for resumen.ai.
@@ -42,6 +42,33 @@ export interface Database {
           status?: EvaluationStatus;
           user_id?: string | null;
           created_at?: string;
+        };
+        Relationships: [];
+      };
+      profiles: {
+        Row: {
+          id: string;
+          stripe_customer_id: string | null;
+          plan: UserPlan;
+          current_period_end: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id: string;
+          stripe_customer_id?: string | null;
+          plan?: UserPlan;
+          current_period_end?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          stripe_customer_id?: string | null;
+          plan?: UserPlan;
+          current_period_end?: string | null;
+          created_at?: string;
+          updated_at?: string;
         };
         Relationships: [];
       };

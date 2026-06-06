@@ -69,6 +69,8 @@ export interface Dictionary {
     subtitle: string;
     button: string;
     note: string;
+    upgrade: string;
+    signInToUpgrade: string;
   };
   auth: {
     signIn: string;
@@ -87,6 +89,12 @@ export interface Dictionary {
     noEvaluations: string;
     viewReport: string;
     backToApp: string;
+    planLabel: string;
+    planFree: string;
+    planPro: string;
+    upgradeCta: string;
+    manageBilling: string;
+    upgradedToast: string;
   };
   trust: string[];
   localeSwitchLabel: string;
@@ -166,6 +174,8 @@ const dictionaries: Record<Locale, Dictionary> = {
       subtitle: "Upgrade to evaluate unlimited resumes and unlock deeper insights.",
       button: "Upgrade (coming soon)",
       note: "Payments aren't live yet — check back shortly.",
+      upgrade: "Upgrade to Pro",
+      signInToUpgrade: "Sign in to upgrade",
     },
     auth: {
       signIn: "Sign in",
@@ -184,6 +194,12 @@ const dictionaries: Record<Locale, Dictionary> = {
       noEvaluations: "No evaluations yet. Upload a resume to get started.",
       viewReport: "View report",
       backToApp: "Back to app",
+      planLabel: "Plan",
+      planFree: "Free",
+      planPro: "Pro",
+      upgradeCta: "Upgrade to Pro",
+      manageBilling: "Manage billing",
+      upgradedToast: "You're on Pro — thanks for upgrading!",
     },
     trust: ["No login required", "Files stay in your browser", "Results in seconds"],
     localeSwitchLabel: "Language",
@@ -261,6 +277,8 @@ const dictionaries: Record<Locale, Dictionary> = {
       subtitle: "Mejora tu plan para evaluar CVs ilimitados y desbloquear más detalles.",
       button: "Mejorar plan (próximamente)",
       note: "Los pagos aún no están activos — vuelve pronto.",
+      upgrade: "Mejorar a Pro",
+      signInToUpgrade: "Inicia sesión para mejorar",
     },
     auth: {
       signIn: "Iniciar sesión",
@@ -279,6 +297,12 @@ const dictionaries: Record<Locale, Dictionary> = {
       noEvaluations: "Aún no tienes evaluaciones. Sube un CV para empezar.",
       viewReport: "Ver reporte",
       backToApp: "Volver a la app",
+      planLabel: "Plan",
+      planFree: "Gratis",
+      planPro: "Pro",
+      upgradeCta: "Mejorar a Pro",
+      manageBilling: "Gestionar facturación",
+      upgradedToast: "Ya tienes Pro — ¡gracias por mejorar!",
     },
     trust: [
       "Sin necesidad de cuenta",

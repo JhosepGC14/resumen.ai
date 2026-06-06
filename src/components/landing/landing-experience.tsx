@@ -11,9 +11,15 @@ import type { Locale } from "@/types/evaluation";
 
 interface LandingExperienceProps {
   userEmail?: string | null;
+  isPro?: boolean;
+  billingEnabled?: boolean;
 }
 
-export const LandingExperience = ({ userEmail = null }: LandingExperienceProps) => {
+export const LandingExperience = ({
+  userEmail = null,
+  isPro = false,
+  billingEnabled = false,
+}: LandingExperienceProps) => {
   const [locale, setLocale] = useState<Locale>(DEFAULT_LOCALE);
   const dict = useMemo(() => getDictionary(locale), [locale]);
   const isAuthenticated = Boolean(userEmail);
@@ -63,7 +69,13 @@ export const LandingExperience = ({ userEmail = null }: LandingExperienceProps) 
         </p>
 
         <div className="mt-10 w-full">
-          <ResumeEvaluator locale={locale} dict={dict} isAuthenticated={isAuthenticated} />
+          <ResumeEvaluator
+            locale={locale}
+            dict={dict}
+            isAuthenticated={isAuthenticated}
+            isPro={isPro}
+            billingEnabled={billingEnabled}
+          />
         </div>
 
         <ul className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-muted-foreground">

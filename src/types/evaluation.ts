@@ -8,6 +8,9 @@
 
 export type Locale = "en" | "es";
 
+/** Billing plan stored on a user's profile. `pro` unlocks unlimited evaluations. */
+export type UserPlan = "free" | "pro";
+
 /** Ordered processing steps shown in the animated progress UI. */
 export type EvaluationStep = "uploading" | "extracting" | "analyzing" | "generating";
 

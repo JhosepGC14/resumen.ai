@@ -27,6 +27,10 @@ interface ResumeEvaluatorProps {
   locale: Locale;
   dict: Dictionary;
   isAuthenticated?: boolean;
+  /** Pro users are exempt from the free-tier gate. */
+  isPro?: boolean;
+  /** Whether Stripe checkout is configured (controls the paywall CTA). */
+  billingEnabled?: boolean;
 }
 
 const MIN_TEXT_LENGTH = 40;
@@ -38,6 +42,8 @@ export const ResumeEvaluator = ({
   locale,
   dict,
   isAuthenticated = false,
+  isPro = false,
+  billingEnabled = false,
 }: ResumeEvaluatorProps) => {
   const router = useRouter();
   const [phase, setPhase] = useState<Phase>("idle");
@@ -47,11 +53,8 @@ export const ResumeEvaluator = ({
 
   const runIdRef = useRef(0);
 
-  // Signed-in users skip the anonymous free-tier gate.
-  const canEvaluate = useCallback(
-    () => isAuthenticated || hasFreeEvaluationRemaining(),
-    [isAuthenticated],
-  );
+  // Pro users skip the free-tier gate; everyone else gets one free run.
+  const canEvaluate = useCallback(() => isPro || hasFreeEvaluationRemaining(), [isPro]);
 
   // Gate behind the free-tier limit once we can read localStorage.
   useEffect(() => {
@@ -158,7 +161,7 @@ export const ResumeEvaluator = ({
         if (isStale()) return;
         patchStep("generating", { status: "done", progress: 100 });
 
-        if (!isAuthenticated) incrementEvaluationsUsed();
+        if (!isPro) incrementEvaluationsUsed();
 
         // Persisted → go to the shareable report; otherwise show inline.
         if (data.shareSlug) {
@@ -178,7 +181,7 @@ export const ResumeEvaluator = ({
         });
       }
     },
-    [canEvaluate, dict, isAuthenticated, locale, patchStep, rampStep, router],
+    [canEvaluate, dict, isPro, locale, patchStep, rampStep, router],
   );
 
   // The standalone dashboard renders its own cards; show it without a wrapper.
@@ -197,7 +200,13 @@ export const ResumeEvaluator = ({
 
   const renderPhase = () => {
     if (phase === "locked") {
-      return <PaywallLock dict={dict.paywall} />;
+      return (
+        <PaywallLock
+          dict={dict.paywall}
+          billingEnabled={billingEnabled}
+          isAuthenticated={isAuthenticated}
+        />
+      );
     }
 
     if (phase === "processing") {
